@@ -336,8 +336,8 @@ export default async function AcademyHomePage({
           ) : (
             <p className="font-serif text-[clamp(17px,2vw,21px)] text-ink leading-[1.85] mb-6">
               {isZh
-                ? `${location.name}坐落于${location.city}，是一处与日常修学相伴的安静空间。我们不教授什么，只是一起静坐、喝茶、读书、走路。来访的人会发现，这里没有规则，只有一种不疾不徐的节奏。`
-                : `${location.name} is a quiet space for daily practice in ${location.city}. We don't teach anything; we simply sit together, drink tea, read, and walk. Visitors find that there are no rules here, only a gentle, unhurried rhythm.`}
+                ? `${location.name}坐落于${location.city}，是一处与日常修学相伴的安静空间。在这里可以一起静坐、喝茶、读书、行走；课程有次第、有方法、有引导，零基础也可以从一次活动开始。`
+                : `${location.name} is a quiet space for daily practice in ${location.city}. Here we sit together, drink tea, read, and walk. The curriculum is step by step, with clear methods and guidance, and beginners can start with a single session.`}
             </p>
           )}
 

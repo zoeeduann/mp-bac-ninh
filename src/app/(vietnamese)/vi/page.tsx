@@ -234,9 +234,11 @@ export default async function VietnameseThienMinhPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between gap-3 border-b border-ink/10 bg-paper px-[4vw]">
+      {/* Below `sm` the gaps and paddings are tightened so the logo, the
+          language link and the booking button fit a 360px-wide phone. */}
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between gap-2 border-b border-ink/10 bg-paper px-[4vw] sm:gap-3">
         <Link href="/vi" className="leading-none no-underline" aria-label="Thiện Minh Tiểu Viện">
-          <BacNinhLogo />
+          <BacNinhLogo compact />
         </Link>
         <nav aria-label="Điều hướng chính" className="hidden md:flex">
           <ul className="flex list-none items-center gap-10">
@@ -265,7 +267,7 @@ export default async function VietnameseThienMinhPage() {
             href="/en"
             hrefLang="en"
             aria-label="Switch to English"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-[11px] font-semibold tracking-[0.1em] text-ink-soft transition-colors hover:text-ink"
+            className="-mx-2 inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-[11px] font-semibold tracking-[0.1em] text-ink-soft transition-colors hover:text-ink sm:mx-0"
           >
             {/* The phone header has no room for the full word. */}
             <span className="sm:hidden">EN</span>
@@ -280,7 +282,7 @@ export default async function VietnameseThienMinhPage() {
           <Link
             href={BOOK_HREF}
             hrefLang="en"
-            className="ml-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-blue-deep px-5 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-paper no-underline transition-colors duration-150 hover:bg-ink md:min-h-0 md:py-[0.45rem]"
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-blue-deep px-3 font-sans sm:ml-1 sm:px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-paper no-underline transition-colors duration-150 hover:bg-ink md:min-h-0 md:py-[0.45rem]"
           >
             Đặt lịch
           </Link>

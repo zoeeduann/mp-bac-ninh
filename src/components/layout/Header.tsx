@@ -168,7 +168,11 @@ export default function Header({
 
       {/* Right: lang toggle + book CTA + hamburger */}
       <div className="flex items-center gap-6">
-        <LanguageToggle current={locale} zhOnlyPaths={zhOnlyPaths} />
+        <LanguageToggle
+          current={locale}
+          zhOnlyPaths={zhOnlyPaths}
+          siteLocationSlug={siteLocationSlug}
+        />
         {isBacNinh && (
           <Link
             href="/vi"

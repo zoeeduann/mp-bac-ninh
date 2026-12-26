@@ -8,6 +8,11 @@ import { languageToggleHref, swapLocalePath } from '@/lib/locale-url'
 const TOGGLE_CLASS =
   'font-sans text-[11px] font-semibold tracking-[0.1em] text-ink-soft hover:text-ink cursor-pointer select-none transition-colors duration-150 bg-transparent border-none inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mx-2'
 
+/** Names the other language in that language, so the link reads on its own. */
+function toggleLabel(current: Locale): string {
+  return current === 'zh-CN' ? 'English' : '中文'
+}
+
 function ToggleLink({ current, zhOnlyPaths }: { current: Locale; zhOnlyPaths: string[] }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -29,7 +34,7 @@ function ToggleLink({ current, zhOnlyPaths }: { current: Locale; zhOnlyPaths: st
       aria-label={current === 'zh-CN' ? 'Switch to English' : '切换到中文'}
       className={TOGGLE_CLASS}
     >
-      {current === 'zh-CN' ? 'EN' : '中'}
+      {toggleLabel(current)}
     </a>
   )
 }
@@ -46,7 +51,7 @@ export default function LanguageToggle({
   // The fallback shows the label statically (no href) for the brief suspense
   // window so layout doesn't shift.
   return (
-    <Suspense fallback={<span className={TOGGLE_CLASS}>{current === 'zh-CN' ? 'EN' : '中'}</span>}>
+    <Suspense fallback={<span className={TOGGLE_CLASS}>{toggleLabel(current)}</span>}>
       <ToggleLink current={current} zhOnlyPaths={zhOnlyPaths} />
     </Suspense>
   )

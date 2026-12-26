@@ -33,6 +33,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { activitySeoDescription, activitySeoKeywords } from '@/lib/seo'
 import type { Activity, Media, Category, Location } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import { RichText } from '@/components/RichText'
 import { ScrollToBooking } from '@/components/activities/ScrollToBooking'
 import BookSessionButton from '@/components/booking/BookSessionButton'
@@ -120,11 +121,6 @@ const CJK = /[\u3400-\u9fff]/
 const COLUMN = 'max-w-[760px]'
 
 // ─── Media helpers ─────────────────────────────────────────────────────────
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 // ─── Date helpers ──────────────────────────────────────────────────────────
 function formatDayZh(date: Date): string {
   const z = toZonedTime(date, TZ)
@@ -319,14 +315,14 @@ export default async function ActivityDetailPage({
 
   // ─ Meta ─────────────────────────────────────────────────────────────
   const heroUrl = activityImageUrl(activity.heroImage, 'hero')
-  const heroAlt = mediaAlt(activity.heroImage, activity.title)
+  const heroAlt = mediaAlt(activity.heroImage, activity.title, locale)
   // Only recomposed artwork may appear in the public carousel.
   const carouselImages = [
     ...(heroUrl ? [{ url: heroUrl, alt: heroAlt }] : []),
     ...((activity.gallery ?? [])
       .map((g) => ({
         url: activityImageUrl((g as { image?: number | Media }).image, 'hero'),
-        alt: mediaAlt((g as { image?: number | Media }).image, activity.title),
+        alt: mediaAlt((g as { image?: number | Media }).image, activity.title, locale),
       }))
       .filter((im): im is { url: string; alt: string } => Boolean(im.url))),
   ]
@@ -731,7 +727,7 @@ export default async function ActivityDetailPage({
             {relatedActivities.map((rel, index) => {
               const eyebrow = relatedEyebrows[index]
               const imgUrl = activityImageUrl(rel.heroImage)
-              const imgAlt = mediaAlt(rel.heroImage, rel.title)
+              const imgAlt = mediaAlt(rel.heroImage, rel.title, locale)
               const upcoming = nextOccurrenceDate(rel)
               const relExcerpt = activityExcerpt(rel.shortDesc, rel.title)
 

@@ -17,6 +17,7 @@ import { locationSeoDescription, locationSeoKeywords } from '@/lib/seo'
 import { academyName } from '@/lib/short-name'
 import { getBacNinhBrandCopy } from '@/lib/bac-ninh-copy'
 import type { Media, Location } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import { bacNinhSeo } from '@/lib/bac-ninh-seo'
 import { JsonLd } from '@/components/JsonLd'
 import { placePageBreadcrumbJsonLd } from '@/lib/jsonld'
@@ -77,11 +78,6 @@ function mediaUrl(img: number | Media | null | undefined): string | null {
   return (img as Media).url ?? null
 }
 
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 export default async function AboutPage({
   params,
 }: {
@@ -96,7 +92,7 @@ export default async function AboutPage({
   if (!location) notFound()
 
   const heroImgUrl = mediaUrl(location.heroImage as any)
-  const heroImgAlt = mediaAlt(location.heroImage as any, location.name)
+  const heroImgAlt = mediaAlt(location.heroImage as any, location.name, locale)
   const isBacNinh = location.slug === 'bac-ninh'
   const bacNinhCopy = getBacNinhBrandCopy(locale)
 
@@ -230,7 +226,7 @@ export default async function AboutPage({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {location.team.map((member) => {
               const photoUrl = mediaUrl(member.photo as any)
-              const photoAlt = mediaAlt(member.photo as any, member.name)
+              const photoAlt = mediaAlt(member.photo as any, member.name, locale)
               return (
                 <div key={member.id ?? member.name}>
                   {photoUrl ? (

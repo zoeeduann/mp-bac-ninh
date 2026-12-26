@@ -10,6 +10,7 @@ import BacNinhLogo from '@/components/layout/BacNinhLogo'
 import ActivityImage from '@/components/activities/ActivityImage'
 import { activityImageUrl } from '@/lib/activity-image'
 import type { Activity, Location, Media } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import ContactList from '@/components/layout/ContactList'
 import { contactChannels } from '@/lib/contact'
 import { activityExcerpt } from '@/lib/activity-text'
@@ -36,11 +37,6 @@ const activityTranslations: Record<string, { title: string; description: string 
 function mediaUrl(value: number | Media | null | undefined): string | null {
   if (!value || typeof value === 'number') return null
   return value.sizes?.hero?.url ?? value.url ?? null
-}
-
-function mediaAlt(value: number | Media | null | undefined, fallback: string): string {
-  if (!value || typeof value === 'number') return fallback
-  return value.alt || fallback
 }
 
 function nextOccurrence(activity: Activity): string | null {
@@ -263,7 +259,7 @@ export default async function VietnameseThienMinhPage() {
             aria-label="切换到中文"
             className="hidden min-h-11 min-w-11 items-center justify-center font-sans text-[11px] font-semibold tracking-[0.1em] text-ink-soft transition-colors hover:text-ink sm:inline-flex"
           >
-            中
+            中文
           </Link>
           <Link
             href="/en"
@@ -271,13 +267,15 @@ export default async function VietnameseThienMinhPage() {
             aria-label="Switch to English"
             className="inline-flex min-h-11 min-w-11 items-center justify-center font-sans text-[11px] font-semibold tracking-[0.1em] text-ink-soft transition-colors hover:text-ink"
           >
-            EN
+            {/* The phone header has no room for the full word. */}
+            <span className="sm:hidden">EN</span>
+            <span className="hidden sm:inline">English</span>
           </Link>
           <span
             aria-current="page"
             className="hidden min-h-11 min-w-11 items-center justify-center font-sans text-[11px] font-semibold tracking-[0.1em] text-blue-deep sm:inline-flex"
           >
-            VI
+            Tiếng Việt
           </span>
           <Link
             href={BOOK_HREF}
@@ -294,7 +292,7 @@ export default async function VietnameseThienMinhPage() {
           {heroUrl ? (
             <Image
               src={heroUrl}
-              alt={mediaAlt(location.heroImage as number | Media | null | undefined, 'Thiện Minh Tiểu Viện tại Bắc Ninh')}
+              alt={mediaAlt(location.heroImage as number | Media | null | undefined, 'Thiện Minh Tiểu Viện tại Bắc Ninh', 'vi')}
               fill
               priority
               className="object-cover object-center saturate-[0.85] brightness-[0.9]"
@@ -346,7 +344,7 @@ export default async function VietnameseThienMinhPage() {
                       {imageUrl ? (
                         <ActivityImage
                           src={imageUrl}
-                          alt={mediaAlt(activity.heroImage as number | Media | null | undefined, cardTitle)}
+                          alt={mediaAlt(activity.heroImage as number | Media | null | undefined, cardTitle, 'vi')}
                           width={900}
                           height={600}
                           sizes="(min-width: 768px) 33vw, 100vw"

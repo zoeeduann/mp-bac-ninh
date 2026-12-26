@@ -32,6 +32,7 @@ import { localBusinessJsonLd } from '@/lib/jsonld'
 import { locationSeoDescription, locationSeoKeywords } from '@/lib/seo'
 import { bacNinhSignature, getBacNinhBrandCopy } from '@/lib/bac-ninh-copy'
 import type { Media, Activity, Journal } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import TrackedLink from '@/components/analytics/TrackedLink'
 import { BAC_NINH_ALTERNATE_NAMES, BAC_NINH_POSTAL_ADDRESS, bacNinhSeo } from '@/lib/bac-ninh-seo'
 import { placeBusinessJsonLd } from '@/lib/place-jsonld'
@@ -94,11 +95,6 @@ function mediaUrl(img: number | Media | null | undefined): string | null {
   return (img as Media).url ?? null
 }
 
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 /** Find the first upcoming occurrence's startAt for an activity */
 function nextOccurrence(activity: Activity): string | null {
   const now = Date.now()
@@ -136,7 +132,7 @@ export default async function AcademyHomePage({
   const reserveNoteLine = activityEyebrows.some((e) => e?.note)
 
   const heroImgUrl = mediaUrl(location.heroImage as any)
-  const heroImgAlt = mediaAlt(location.heroImage as any, location.name)
+  const heroImgAlt = mediaAlt(location.heroImage as any, location.name, locale)
   const academyShortName = shortName(location.city, location.name)
   const academyDisplayName = academyName(location.city, location.name)
   const isBacNinh = location.slug === 'bac-ninh'
@@ -244,7 +240,7 @@ export default async function AcademyHomePage({
               const activity = activityDoc as Activity & { heroImage: Media | number }
               const eyebrow = activityEyebrows[index]
               const imgUrl = activityImageUrl(activity.heroImage)
-              const imgAlt = mediaAlt(activity.heroImage, activity.title)
+              const imgAlt = mediaAlt(activity.heroImage, activity.title, locale)
               const upcoming = nextOccurrence(activity)
               const excerpt = activityExcerpt(activity.shortDesc, activity.title)
 
@@ -367,7 +363,7 @@ export default async function AcademyHomePage({
             {journalEntries.map((entryDoc, idx) => {
               const entry = entryDoc as Journal & { coverImage: Media | number }
               const imgUrl = mediaUrl(entry.coverImage)
-              const imgAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title)
+              const imgAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title, locale)
               const dateStr = entry.date
                 ? new Date(entry.date).toLocaleDateString(
                     locale === 'zh-CN' ? 'zh-CN' : 'en-US',

@@ -20,6 +20,7 @@ import { faqPageJsonLd } from '@/lib/jsonld'
 import { locationSeoKeywords } from '@/lib/seo'
 import { academyName } from '@/lib/short-name'
 import type { Media } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import TrackedLink from '@/components/analytics/TrackedLink'
 import { bacNinhSeo } from '@/lib/bac-ninh-seo'
 import { placePageBreadcrumbJsonLd } from '@/lib/jsonld'
@@ -71,11 +72,6 @@ function mediaUrl(img: number | Media | null | undefined): string | null {
   return (img as Media).url ?? null
 }
 
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 export default async function ContactPage({
   params,
 }: {
@@ -90,7 +86,11 @@ export default async function ContactPage({
   if (!location) notFound()
 
   const wechatQrUrl = mediaUrl(location.wechatQr as any)
-  const wechatQrAlt = mediaAlt(location.wechatQr as any, 'WeChat QR')
+  const wechatQrAlt = mediaAlt(
+    location.wechatQr as any,
+    locale === 'zh-CN' ? `${location.name}微信二维码` : `${location.name} WeChat QR code`,
+    locale,
+  )
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${location.name} ${location.address || location.city}`,
   )}`

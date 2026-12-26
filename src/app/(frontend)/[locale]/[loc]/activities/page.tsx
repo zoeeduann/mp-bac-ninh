@@ -43,6 +43,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { itemListJsonLd } from '@/lib/jsonld'
 import { locationSeoKeywords } from '@/lib/seo'
 import type { Media, Activity } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import { ViewToggle } from '@/components/activities/ViewToggle'
 import { CalendarDayLink } from '@/components/activities/CalendarDayLink'
 import ShareButton from '@/components/activities/ShareButton'
@@ -128,11 +129,6 @@ function chipColorForCategory(slug: string): { bg: string; text: string } {
 }
 
 // ─── Media helpers ─────────────────────────────────────────────────────────
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 const CJK = /[\u3400-\u9fff]/
 
 /** Chip classes; untranslated (Chinese) labels on /en skip uppercase tracking. */
@@ -324,7 +320,7 @@ export default async function ActivitiesPage({
 
   function renderCard(act: Activity & { heroImage: Media | number }, isPast: boolean) {
     const imgUrl = activityImageUrl(act.heroImage)
-    const imgAlt = mediaAlt(act.heroImage, act.title)
+    const imgAlt = mediaAlt(act.heroImage, act.title, locale)
     const upcoming = nextOccurrenceDate(act)
     const eyebrow = isPast ? null : activityDateEyebrow(act, locale)
     const excerpt = activityExcerpt(act.shortDesc, act.title)
@@ -850,7 +846,7 @@ export default async function ActivitiesPage({
                 >
                   {selectedDayActivities.map((act: any) => {
                     const imgUrl = activityImageUrl(act.heroImage)
-                    const imgAlt = mediaAlt(act.heroImage, act.title)
+                    const imgAlt = mediaAlt(act.heroImage, act.title, locale)
                     // Find the specific occurrence on this day
                     const chips = occByDay.get(selectedDay) ?? []
                     const chip = chips.find((c) => c.activitySlug === act.slug)

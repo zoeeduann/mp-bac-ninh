@@ -30,6 +30,7 @@ import { fillDescription, locationSeoKeywords } from '@/lib/seo'
 import { mediaDimensions } from '@/lib/media-dimensions'
 import { justifiedRows } from '@/lib/justified-rows'
 import type { Journal, Media, Activity, Location } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import { RichText } from '@/components/RichText'
 import { BAC_NINH_SLUG, bacNinhDetailTitle } from '@/lib/bac-ninh-seo'
 
@@ -113,11 +114,6 @@ function mediaUrl(img: number | Media | null | undefined): string | null {
   if (!img || typeof img === 'number') return null
   return (img as Media).url ?? null
 }
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 function formatFullDate(dateStr: string, isZh: boolean): string {
   const d = toZonedTime(new Date(dateStr), TZ)
   if (isZh) {
@@ -194,7 +190,7 @@ export default async function JournalDetailPage({
 
   // ─ Meta ─────────────────────────────────────────────────────────────
   const coverUrl = mediaUrl(entry.coverImage)
-  const coverAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title)
+  const coverAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title, locale)
   const coverDimensions = mediaDimensions(entry.coverImage, { width: 1200, height: 800 })
   const academyDisplayName = academyName(location.city, location.name)
 
@@ -206,7 +202,7 @@ export default async function JournalDetailPage({
       {
         key: photo.id ?? String(i),
         url,
-        alt: photo.alt?.trim() || mediaAlt(photo.image, entry.title),
+        alt: photo.alt?.trim() || mediaAlt(photo.image, entry.title, locale),
         caption: photo.caption,
         width,
         height,

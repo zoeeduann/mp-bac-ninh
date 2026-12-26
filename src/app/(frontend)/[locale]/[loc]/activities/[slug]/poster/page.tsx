@@ -17,7 +17,8 @@ import { academyName } from '@/lib/short-name'
 import { toZonedTime, format as fmtTz } from 'date-fns-tz'
 import { buildMetadata } from '@/lib/metadata'
 import { locationPath, locationUrl, SITE_BASE } from '@/lib/site-config'
-import type { Activity, Media, Category } from '@/payload-types'
+import type { Activity, Category } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import BookSessionButton from '@/components/booking/BookSessionButton'
 import ShareButton from '@/components/activities/ShareButton'
 import PosterControls from '@/components/activities/PosterControls'
@@ -33,11 +34,6 @@ import TrackedLink from '@/components/analytics/TrackedLink'
 const TZ = 'Asia/Bangkok'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六']
 
 function formatSessionLine(startAt: string, endAt: string, isZh: boolean): string {
@@ -142,7 +138,7 @@ export default async function ActivityPosterPage({
   if (!activity) notFound()
 
   const heroUrl = activityImageUrl(activity.heroImage, 'hero')
-  const heroAlt = mediaAlt(activity.heroImage, activity.title)
+  const heroAlt = mediaAlt(activity.heroImage, activity.title, locale)
   // Poster hero: inline as a data URL on the server so html-to-image can
   // capture it on iOS Safari (see fetchInlineImage docstring). The poster
   // intentionally renders a single static hero — it's a promo card, not a

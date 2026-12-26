@@ -20,6 +20,7 @@ import {
   topicText,
 } from '@/lib/topic-pages'
 import type { Activity, Location, Media } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 
 export function generateStaticParams() {
   return TOPIC_PAGES.map((topic) => ({ slug: topic.slug }))
@@ -53,11 +54,6 @@ export async function generateMetadata({
 function mediaUrl(img: number | Media | null | undefined): string | null {
   if (!img || typeof img === 'number') return null
   return img.url ?? null
-}
-
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return img.alt ?? fallback
 }
 
 function topicWebPageJsonLd(input: {
@@ -156,7 +152,11 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ lo
         {heroImage ? (
           <Image
             src={heroImage}
-            alt={mediaAlt(heroLocation?.heroImage, title)}
+            alt={mediaAlt(
+              heroLocation?.heroImage,
+              heroLocation ? academyName(heroLocation.city, heroLocation.name) : title,
+              locale,
+            )}
             fill
             priority
             className="object-cover object-center saturate-[0.82] brightness-[0.58]"
@@ -231,7 +231,7 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ lo
                     {image && (
                       <Image
                         src={image}
-                        alt={mediaAlt(location.heroImage, name)}
+                        alt={mediaAlt(location.heroImage, name, locale)}
                         fill
                         className="object-cover saturate-[0.82] transition-transform duration-500 group-hover:scale-[1.025]"
                         sizes="(min-width: 1024px) 28vw, (min-width: 640px) 44vw, 88vw"

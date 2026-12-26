@@ -18,6 +18,7 @@ import { buildMetadata, listedAlternates } from '@/lib/metadata'
 import { locationPath, locationUrl } from '@/lib/site-config'
 import { locationSeoKeywords } from '@/lib/seo'
 import type { Media, Journal } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 import { bacNinhSeo } from '@/lib/bac-ninh-seo'
 import { JsonLd } from '@/components/JsonLd'
 import { placePageBreadcrumbJsonLd } from '@/lib/jsonld'
@@ -69,11 +70,6 @@ function mediaUrl(img: number | Media | null | undefined): string | null {
   if (!img || typeof img === 'number') return null
   return (img as Media).url ?? null
 }
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
-}
-
 function formatEntryDate(dateStr: string, isZh: boolean): string {
   const d = toZonedTime(new Date(dateStr), TZ)
   if (isZh) {
@@ -145,7 +141,7 @@ export default async function JournalPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[2px]">
             {(entries as (Journal & { coverImage: Media | number })[]).map((entry, idx) => {
               const imgUrl = mediaUrl(entry.coverImage)
-              const imgAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title)
+              const imgAlt = entry.coverAlt?.trim() || mediaAlt(entry.coverImage, entry.title, locale)
               const aspectClass = ASPECT_CLASSES[idx % ASPECT_CLASSES.length]
 
               // Determine image dimensions based on aspect ratio

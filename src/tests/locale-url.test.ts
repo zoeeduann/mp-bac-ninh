@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { localePath, localizedUrl, stripLocale, swapLocalePath } from '@/lib/locale-url'
+import {
+  localePath,
+  localizedUrl,
+  publicPath,
+  stripLocale,
+  swapLocalePath,
+} from '@/lib/locale-url'
 
 describe('localePath', () => {
   it('prefixes /en for English, leaves zh-CN unchanged', () => {
@@ -46,5 +52,26 @@ describe('swapLocalePath', () => {
     expect(swapLocalePath('/en/chiangmai/activities', 'zh-CN')).toBe('/chiangmai/activities')
     expect(swapLocalePath('/en', 'zh-CN')).toBe('/')
     expect(swapLocalePath('/', 'en')).toBe('/en')
+  })
+})
+
+describe('publicPath', () => {
+  it('maps the prerender route and the browser URL to one public path', () => {
+    expect(publicPath('/zh-CN/bac-ninh/about', 'bac-ninh')).toBe('/about')
+    expect(publicPath('/en/bac-ninh/about', 'bac-ninh')).toBe('/about')
+    expect(publicPath('/about', 'bac-ninh')).toBe('/about')
+    expect(publicPath('/en/about', 'bac-ninh')).toBe('/about')
+  })
+  it('maps the location root to /', () => {
+    expect(publicPath('/zh-CN/bac-ninh', 'bac-ninh')).toBe('/')
+    expect(publicPath('/en/bac-ninh', 'bac-ninh')).toBe('/')
+    expect(publicPath('/en', 'bac-ninh')).toBe('/')
+    expect(publicPath('/', 'bac-ninh')).toBe('/')
+  })
+  it('leaves a path that only starts with the same letters alone', () => {
+    expect(publicPath('/bac-ninh-guide', 'bac-ninh')).toBe('/bac-ninh-guide')
+  })
+  it('only strips the locale on a multi-location site', () => {
+    expect(publicPath('/zh-CN/chiangmai/about', null)).toBe('/chiangmai/about')
   })
 })

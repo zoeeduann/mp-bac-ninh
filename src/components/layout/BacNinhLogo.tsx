@@ -7,9 +7,10 @@ const bacNinhSerif = Noto_Serif_SC({
   display: 'swap',
 })
 
-export default function BacNinhLogo() {
+/** `compact` tightens the gaps on phones, for headers that also carry a button. */
+export default function BacNinhLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="flex items-center gap-3 leading-none">
+    <span className={`flex items-center leading-none ${compact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
       <Image
         src="/brand/mindful-peace-yard-logo.svg"
         alt="静心小院 · Mindful Peace Yard"

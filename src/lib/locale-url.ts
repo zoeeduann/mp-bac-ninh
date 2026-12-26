@@ -35,6 +35,21 @@ export function stripLocale(pathname: string): string {
   return pathname
 }
 
+/**
+ * Public, locale-less path for what usePathname() reports. On a site that
+ * serves one location at its root, a prerendered page reports the internal
+ * route (/zh-CN/bac-ninh/about) while the browser reports the public URL
+ * (/about). Both come out as /about, so a link built from either is the same
+ * and never points at an internal path that would only redirect.
+ */
+export function publicPath(pathname: string, siteLocationSlug: string | null): string {
+  const stripped = stripLocale(pathname)
+  if (!siteLocationSlug) return stripped
+  const prefix = `/${siteLocationSlug}`
+  if (stripped === prefix) return '/'
+  return stripped.startsWith(`${prefix}/`) ? stripped.slice(prefix.length) : stripped
+}
+
 /** Swap the locale prefix on a pathname, preserving the remainder. */
 export function swapLocalePath(pathname: string, nextLocale: Locale): string {
   return localePath(nextLocale, stripLocale(pathname))

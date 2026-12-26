@@ -20,6 +20,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { organizationJsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { networkSeoDescription, seoKeywords } from '@/lib/seo'
 import type { Media, Location, Journal } from '@/payload-types'
+import { mediaAlt } from '@/lib/media-alt'
 
 type LocaleParams = { params: Promise<{ locale: string }> }
 
@@ -55,11 +56,6 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 function mediaUrl(img: number | Media | null | undefined): string | null {
   if (!img || typeof img === 'number') return null
   return (img as Media).url ?? null
-}
-
-function mediaAlt(img: number | Media | null | undefined, fallback = ''): string {
-  if (!img || typeof img === 'number') return fallback
-  return (img as Media).alt ?? fallback
 }
 
 export default async function PortalHomePage({ params }: LocaleParams) {
@@ -113,7 +109,7 @@ export default async function PortalHomePage({ params }: LocaleParams) {
         {heroImgUrl ? (
           <Image
             src={heroImgUrl}
-            alt={mediaAlt(portalHome.heroImage as any, 'Mindfulpeace Academy Thailand')}
+            alt={mediaAlt(portalHome.heroImage as any, 'Mindfulpeace Academy Thailand', locale)}
             fill
             priority
             className="object-cover object-[center_32%] saturate-[0.85] brightness-[0.9]"
@@ -191,7 +187,7 @@ export default async function PortalHomePage({ params }: LocaleParams) {
           {locations.map((loc, idx) => {
             const location = loc as Location & { heroImage: Media | number }
             const imgUrl = mediaUrl(location.heroImage)
-            const imgAlt = mediaAlt(location.heroImage, location.name)
+            const imgAlt = mediaAlt(location.heroImage, location.name, locale)
             const next = nextSessions[idx]
             const short = shortName(location.city, location.name)
 
@@ -367,7 +363,7 @@ export default async function PortalHomePage({ params }: LocaleParams) {
                 location: Location | number
               }
               const imgUrl = mediaUrl(journal.coverImage)
-              const imgAlt = journal.coverAlt?.trim() || mediaAlt(journal.coverImage, journal.title)
+              const imgAlt = journal.coverAlt?.trim() || mediaAlt(journal.coverImage, journal.title, locale)
               const locationDoc = typeof journal.location === 'object' ? journal.location as Location : null
               const cityLabel = locationDoc?.city ?? ''
               const locationSlug = locationDoc?.slug ?? ''

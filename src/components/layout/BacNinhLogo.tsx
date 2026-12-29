@@ -1,11 +1,5 @@
+import React from 'react'
 import Image from 'next/image'
-import { Noto_Serif_SC } from 'next/font/google'
-
-const bacNinhSerif = Noto_Serif_SC({
-  preload: false,
-  weight: ['500'],
-  display: 'swap',
-})
 
 /** `compact` tightens the gaps on phones, for headers that also carry a button. */
 export default function BacNinhLogo({ compact = false }: { compact?: boolean }) {
@@ -21,8 +15,15 @@ export default function BacNinhLogo({ compact = false }: { compact?: boolean }) 
       />
       <span aria-hidden="true" className="h-8 w-px bg-ink/25 sm:h-9" />
       <span className="flex flex-col whitespace-nowrap leading-none">
+        {/* lang="zh-CN" gives this the site's serif stack (tokens.css,
+            :lang(zh)), whose Noto Serif SC webfont is switched on only after
+            the page has loaded. A font class of its own here would fetch four
+            unicode-range slices (143 KB) for four characters before first
+            paint on every English and Vietnamese page, where the page itself
+            is not :lang(zh). */}
         <span
-          className={`${bacNinhSerif.className} text-[16px] font-medium tracking-[0.06em] text-ink sm:text-[18px]`}
+          lang="zh-CN"
+          className="text-[16px] font-medium tracking-[0.06em] text-ink sm:text-[18px]"
         >
           北宁善明
         </span>

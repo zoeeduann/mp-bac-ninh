@@ -15,8 +15,8 @@
      any Chinese text on English pages. */
   html {
     /* The Chinese site loads no CJK sans webfont, so --font-sans is unset
-       there and the OS Chinese sans is used; the Vietnamese layout sets
-       --font-sans to its own Latin/Vietnamese face. */
+       there and the OS Chinese sans is used; the Vietnamese page sets
+       --font-sans to the Latin stack below. */
     --font-cjk-sans: var(
       --font-sans,
       'HarmonyOS Sans SC',
@@ -27,6 +27,18 @@
     );
     --font-ui-sans: var(--font-cjk-sans);
     --font-ui-serif: var(--font-serif, 'Source Han Serif SC');
+    /* Noto Sans / Noto Serif, self-hosted as three families each (see the
+       frontend and Vietnamese layouts). The order is the point: a letter such
+       as đ is in both the vietnamese and the latin-ext file, and the first
+       family that covers it is the one fetched. */
+    --font-latin-sans:
+      var(--font-noto-sans-vi), var(--font-noto-sans-ext), var(--font-noto-sans-latin);
+    --font-latin-serif:
+      var(--font-noto-serif-vi), var(--font-noto-serif-ext), var(--font-noto-serif-latin);
+  }
+  html:lang(vi) {
+    --font-sans: var(--font-latin-sans);
+    --font-serif: var(--font-latin-serif);
   }
   html:lang(en) {
     --font-ui-sans: var(--font-latin-sans), var(--font-cjk-sans);
@@ -39,7 +51,7 @@
   /* Enable the Noto Serif SC webfont after page load (frontend layout). Until
      then --font-serif is unset on Chinese/English pages and the fallbacks
      above apply. Only the frontend layout sets data-webfonts; the Vietnamese
-     layout sets --font-serif itself (Noto Serif) and never gets here. */
+     page has --font-serif set to Noto Serif above and never gets here. */
   html[data-webfonts] {
     --font-serif: var(--font-serif-web);
   }

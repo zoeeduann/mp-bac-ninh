@@ -1,6 +1,7 @@
 import React from 'react'
 import Script from 'next/script'
-import { Noto_Sans, Noto_Serif, Noto_Serif_SC } from 'next/font/google'
+import { Noto_Serif_SC } from 'next/font/google'
+import localFont from 'next/font/local'
 import '../../../styles/tokens.css'
 import { getLocale } from '@/lib/route-locale'
 import { LOCALES } from '@/lib/i18n'
@@ -42,21 +43,111 @@ const notoSerifSC = Noto_Serif_SC({
 const DEFER_SERIF_WEBFONT = `(function(){var d=document.documentElement,k='mp-webfonts';function on(){d.setAttribute('data-webfonts','');try{localStorage.setItem(k,'1')}catch(e){}}try{if(localStorage.getItem(k)){on();return}}catch(e){}if(document.readyState==='complete')on();else addEventListener('load',on)})()`
 
 // Latin faces placed ahead of the CJK faces on English pages (tokens.css).
-const notoSans = Noto_Sans({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  weight: ['300', '400', '500', '600', '700'],
-  // Only English pages use the Latin faces (tokens.css); preloading them made
-  // every Chinese page fetch six font files ahead of the hero image.
+//
+// Noto Sans and Noto Serif are self-hosted (src/fonts), each as three files:
+// Google's "vietnamese", "latin-ext" and "latin" subsets of the variable font.
+// next/font/google would emit one @font-face per subset under a single family,
+// "vietnamese" before "latin-ext". Their ranges overlap on ă đ ĩ ũ ơ ư and the
+// later rule wins, so a single Đ in an address fetched the latin-ext file
+// (164 KB sans, 182 KB serif) although the 14 KB vietnamese file has the same
+// letters. That loader cannot drop or reorder subsets (`subsets` only picks
+// what to preload), so each file is its own family here and tokens.css orders
+// the stack: vietnamese, latin-ext, latin. latin-ext is still there for
+// characters only it has (pinyin tone marks, say), fetched when one appears.
+//
+// Only the latin file gets a metric-adjusted fallback face: it is the one with
+// a–z, which next/font needs to size it, and a fallback on the other two would
+// sit ahead of the next family in the stack and catch its characters.
+//
+// preload is off: only English pages use these faces, and preloading them made
+// every Chinese page fetch font files ahead of the hero image.
+const notoSansVi = localFont({
+  src: '../../../fonts/noto-sans-vietnamese.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB',
+    },
+  ],
   preload: false,
-  variable: '--font-latin-sans',
+  adjustFontFallback: false,
+  variable: '--font-noto-sans-vi',
   display: 'swap',
 })
 
-const notoSerif = Noto_Serif({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  weight: ['400', '500', '700'],
+const notoSansExt = localFont({
+  src: '../../../fonts/noto-sans-latin-ext.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
   preload: false,
-  variable: '--font-latin-serif',
+  adjustFontFallback: false,
+  variable: '--font-noto-sans-ext',
+  display: 'swap',
+})
+
+const notoSansLatin = localFont({
+  src: '../../../fonts/noto-sans-latin.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
+    },
+  ],
+  preload: false,
+  adjustFontFallback: 'Arial',
+  variable: '--font-noto-sans-latin',
+  display: 'swap',
+})
+
+const notoSerifVi = localFont({
+  src: '../../../fonts/noto-serif-vietnamese.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB',
+    },
+  ],
+  preload: false,
+  adjustFontFallback: false,
+  variable: '--font-noto-serif-vi',
+  display: 'swap',
+})
+
+const notoSerifExt = localFont({
+  src: '../../../fonts/noto-serif-latin-ext.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
+  preload: false,
+  adjustFontFallback: false,
+  variable: '--font-noto-serif-ext',
+  display: 'swap',
+})
+
+const notoSerifLatin = localFont({
+  src: '../../../fonts/noto-serif-latin.woff2',
+  weight: '100 900',
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
+    },
+  ],
+  preload: false,
+  adjustFontFallback: 'Times New Roman',
+  variable: '--font-noto-serif-latin',
   display: 'swap',
 })
 
@@ -135,7 +226,7 @@ export default async function RootLayout(props: {
   return (
     <html
       lang={locale}
-      className={`${notoSerifSC.variable} ${notoSans.variable} ${notoSerif.variable}`}
+      className={`${notoSerifSC.variable} ${notoSansVi.variable} ${notoSansExt.variable} ${notoSansLatin.variable} ${notoSerifVi.variable} ${notoSerifExt.variable} ${notoSerifLatin.variable}`}
       // data-webfonts is set by DEFER_SERIF_WEBFONT before hydration.
       suppressHydrationWarning
     >

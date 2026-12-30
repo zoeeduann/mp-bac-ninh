@@ -545,6 +545,7 @@ describe('Reservations.afterChange — status → confirmed email', () => {
     expect(args.body).toContain('2026年8月22日 09:00 (当地时间)')
     expect(args.fromName).toBe('北宁善明静心小院')
     expect(args.replyTo).toBe('hello@shanmingspace.vn')
+    expect(args.body).toContain('请直接回复这封邮件，确认您会到场。')
     expect(args.attachments?.[0].filename).toBe('北宁善明静心小院.ics')
     const ics = args.attachments?.[0].content ?? ''
     expect(ics).toContain('PRODID:-//北宁善明静心小院//Booking//EN')

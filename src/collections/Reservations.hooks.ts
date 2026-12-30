@@ -194,6 +194,12 @@ export async function reservationsAfterChange({
     }
 
     const emailBrand = resolvedLocation.brandName
+    // Only ask for a reply when Reply-To reaches the academy's own mailbox.
+    const attendance = !resolvedLocation.email
+      ? ''
+      : isZh
+        ? '\n\n请直接回复这封邮件，确认您会到场。如果临时来不了，也请告诉我们，好把名额留给其他人。'
+        : '\n\nPlease reply to this email to confirm that you will attend. If your plans change, let us know so we can offer your place to someone else.'
 
     await enqueueEmail(req.payload, {
       to: doc.email,
@@ -201,8 +207,8 @@ export async function reservationsAfterChange({
         ? `${emailBrand} · 预约已确认`
         : `${emailBrand} · Booking confirmed`,
       body: isZh
-        ? `你好 ${doc.name},\n\n你的预约已确认。${confirmedTime ? `\n时间：${confirmedTime}` : ''}\n期待相见。\n\n${emailBrand}`
-        : `Hi ${doc.name},\n\nYour booking is confirmed.${confirmedTime ? `\nTime: ${confirmedTime}` : ''}\nWe look forward to seeing you.\n\n${emailBrand}`,
+        ? `你好 ${doc.name},\n\n你的预约已确认。${confirmedTime ? `\n时间：${confirmedTime}` : ''}${attendance}\n\n期待相见。\n\n${emailBrand}`
+        : `Hi ${doc.name},\n\nYour booking is confirmed.${confirmedTime ? `\nTime: ${confirmedTime}` : ''}${attendance}\n\nWe look forward to seeing you.\n\n${emailBrand}`,
       // Per-academy from-name + reply-to so the recipient sees the right
       // academy as sender and replies route to that academy's mailbox.
       fromName: emailBrand,
